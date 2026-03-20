@@ -4,13 +4,17 @@ Fixed capital mode only (v1).
 
 Formulas:
   sizing_balance_inr = FIXED_CAPITAL_INR (1000)
-  risk_budget_usdt   = sizing_balance * leverage * (risk_pct / 100)
+  risk_budget_usdt   = sizing_balance * (risk_pct / 100)
   sl_distance        = abs(entry - stop_loss)
   qty (Delta)        = floor(risk_budget / sl_distance), min 1
   qty (CoinSwitch)   = risk_budget / sl_distance
   notional           = entry * qty
   margin             = notional / leverage
   est_fee            = notional * (effective_cost_percent / 100)
+
+NOTE: Leverage does NOT multiply the risk amount. Leverage only reduces
+the margin required. Position size is determined solely by risk budget
+and stop-loss distance.
 """
 
 import logging
@@ -71,7 +75,9 @@ def compute_sizing(
     sizing_balance_inr = cfg.fixed_capital_inr
     sizing_balance_usdt = sizing_balance_inr * cfg.inr_to_usdt_rate
 
-    risk_budget_usdt = sizing_balance_usdt * cfg.leverage * (cfg.risk_per_trade_percent / 100.0)
+    # Leverage does NOT multiply risk — it only reduces margin required.
+    # risk_budget = equity * risk_percent, NOT equity * leverage * risk_percent.
+    risk_budget_usdt = sizing_balance_usdt * (cfg.risk_per_trade_percent / 100.0)
 
     if cfg.exchange == "delta_demo":
         # Delta uses integer contracts (1 contract = 1 ADAUSDT)
