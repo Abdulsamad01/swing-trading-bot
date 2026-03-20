@@ -22,3 +22,4 @@ flake8_output.txt
 pylint_output.txt
 # pip install console output artifacts
 =*
+.claude/settings.local.json
