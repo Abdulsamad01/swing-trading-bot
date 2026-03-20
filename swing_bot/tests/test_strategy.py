@@ -139,3 +139,12 @@ def test_sizing_min_qty_one():
     # Very small SL distance should still give qty >= 1
     result = compute_sizing(cfg, entry_price=100.0, stop_loss=99.999)
     assert result.quantity >= 1
+
+
+def test_sizing_leverage_does_not_multiply_risk():
+    """C4: Verify risk_budget = equity * risk%, NOT equity * leverage * risk%."""
+    cfg = MockCfg()
+    result = compute_sizing(cfg, entry_price=0.5000, stop_loss=0.4900)
+    expected_balance_usdt = cfg.fixed_capital_inr * cfg.inr_to_usdt_rate
+    expected_risk = expected_balance_usdt * (cfg.risk_per_trade_percent / 100.0)
+    assert result.risk_budget_usdt == pytest.approx(expected_risk, rel=1e-3)

@@ -5,6 +5,8 @@ No lookahead bias: signal at bar N → entry simulated at bar N close price.
 SL/TP checked on each subsequent bar's high/low.
 """
 
+from __future__ import annotations
+
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -180,9 +182,11 @@ def run_backtest(
 
         # Slice HTF up to current bar's timestamp (no lookahead):
         # HTF candles use label="right", so timestamp = candle close time.
-        # Filtering <= bar_time ensures we only see completed HTF candles.
+        # Use strictly < bar_time to ensure we only use fully completed HTF
+        # candles whose close time is before the current LTF bar. This is
+        # equivalent to .shift(1) on the HTF data relative to LTF alignment.
         bar_time = ltf_df["timestamp_utc"].iloc[i]
-        htf_df = full_htf_df[full_htf_df["timestamp_utc"] <= bar_time]
+        htf_df = full_htf_df[full_htf_df["timestamp_utc"] < bar_time]
 
         if len(htf_df) < 20:
             continue

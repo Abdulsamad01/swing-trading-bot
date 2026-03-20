@@ -9,7 +9,8 @@
       "WebSearch",
       "WebFetch(domain:developers.binance.com)",
       "WebFetch(domain:api-trading.coinswitch.co)",
-      "Bash(pip install:*)"
+      "Bash(pip install:*)",
+      "Bash(git:*)"
     ]
   }
 }

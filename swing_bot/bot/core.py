@@ -485,6 +485,11 @@ class TradingBot:
             logger.warning(f"HTF aggregation failed: {e}")
             return
 
+        # Drop the last HTF candle — it may still be forming (unclosed).
+        # Using only confirmed/closed HTF candles prevents repainting.
+        if len(htf_df) > 1:
+            htf_df = htf_df.iloc[:-1].reset_index(drop=True)
+
         if len(htf_df) < 20:
             logger.debug("Not enough HTF bars. Skipping.")
             return
